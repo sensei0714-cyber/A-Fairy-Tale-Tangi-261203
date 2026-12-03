@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>탱이의 새 가지</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Gaegu:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --paper:#FDF6E8; --paper2:#F8E9D2; --ink:#3E3328; --ink-soft:#75695B;
+  --tang:#F08A24; --tang-soft:#FDE0BF; --rose:#E8846B; --honey:#F2C14E; --honey-soft:#FBE9B7;
+  --leaf:#6FA86A; --leaf-soft:#DCEBD3; --sea:#6FAFCB; --sea-soft:#DDEEF5; --basalt:#4A4744; --night:#24344A;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#22201e}
+body{font-family:'Gowun Dodum',sans-serif;color:var(--ink);word-break:keep-all;overflow-wrap:break-word;
+  background:radial-gradient(ellipse at 50% 40%,#45413c 0%,#22201e 70%);}
+.viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1280px;height:720px;flex:none;transform-origin:center center;border-radius:18px;overflow:hidden;
+  background:var(--paper);box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 10px #4f4740,0 0 0 13px #6d6158}
+#stage::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.55;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .35  0 0 0 0 .25  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");}
+#stage::after{content:"";position:absolute;inset:0;z-index:40;pointer-events:none;
+  box-shadow:inset 0 0 120px rgba(150,105,60,.2),inset 0 0 0 14px rgba(255,255,255,.25)}
+.ambient{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.petal{position:absolute;top:-30px;width:11px;height:11px;border-radius:70% 0 70% 0;opacity:.75;animation:fall linear infinite;box-shadow:0 0 0 1px rgba(200,170,120,.15)}
+@keyframes fall{0%{transform:translate(0,-20px) rotate(0)}50%{transform:translate(40px,380px) rotate(200deg)}100%{transform:translate(-20px,780px) rotate(400deg)}}
+
+/* slides */
+.slide{position:absolute;inset:0;z-index:2;padding:54px 76px 60px;display:flex;flex-direction:column;
+  opacity:0;visibility:hidden;transform:perspective(1800px) rotateY(-14deg) translateX(40px);transform-origin:left center;
+  transition:opacity .7s ease,transform .9s cubic-bezier(.2,.8,.2,1),visibility 0s .9s}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .7s ease,transform .9s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.slide.night{background:linear-gradient(180deg,#24344A 0%,#35506A 60%,#5F7C8E 100%);color:#FFF6E8}
+.slide.dawn{background:linear-gradient(180deg,#FFE9C9 0%,#FDD4AE 50%,#F7E2C8 100%)}
+.slide.spring{background:linear-gradient(180deg,#E3F1F5 0%,#F4F8E6 100%)}
+
+.anim{opacity:0;transform:translateY(22px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+.anim.pop{transform:scale(.6)}
+.anim.left{transform:translateX(-40px)}
+.anim.right{transform:translateX(40px)}
+.slide.active .anim{opacity:1;transform:none}
+.slide.active .d1{transition-delay:.25s}.slide.active .d2{transition-delay:.55s}.slide.active .d3{transition-delay:.85s}
+.slide.active .d4{transition-delay:1.15s}.slide.active .d5{transition-delay:1.45s}.slide.active .d6{transition-delay:1.75s}
+.slide.active .d7{transition-delay:2.05s}.slide.active .d8{transition-delay:2.35s}
+.slide.active .anim.pop{transition-timing-function:cubic-bezier(.34,1.56,.64,1)}
+
+/* typography */
+.kicker{font-family:'Gaegu',cursive;font-size:24px;color:var(--tang);letter-spacing:.5px;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.kicker::before{content:"❀";font-size:18px;color:var(--leaf)}
+.night .kicker{color:var(--honey-soft)}
+h1,h2,h3{font-family:'Gowun Batang',serif;font-weight:700;line-height:1.35}
+h2.title{font-size:38px;margin-bottom:22px}
+h2.title em{font-style:normal;background:linear-gradient(transparent 62%,var(--tang-soft) 62%);padding:0 4px}
+.night h2.title em{background:linear-gradient(transparent 62%,rgba(240,138,36,.45) 62%)}
+p.story{font-family:'Gowun Batang',serif;font-size:22px;line-height:1.85}
+p.story b{color:#C25E12}
+.night p.story b{color:var(--honey)}
+.hand{font-family:'Gaegu',cursive}
+.pageno{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);font-family:'Gowun Batang',serif;font-size:14px;color:var(--ink-soft);opacity:.7;letter-spacing:3px}
+.night .pageno{color:#e3ecf2}
+
+/* layout */
+.row{display:flex;gap:36px;flex:1;align-items:center}
+.col{flex:1;min-width:0}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;flex:1}
+
+/* card */
+.card{position:relative;background:#FFFBF3;border-radius:20px;padding:22px 24px;box-shadow:0 10px 24px rgba(120,80,40,.12),0 2px 0 rgba(120,80,40,.06);
+  border:2px dashed rgba(200,160,120,.35);transition:transform .35s ease,box-shadow .35s ease,opacity .35s,filter .35s}
+.card::before{content:"";position:absolute;top:-11px;left:50%;width:74px;height:22px;transform:translateX(-50%) rotate(-3deg);
+  background:rgba(242,193,78,.55);border-radius:3px}
+.card.t-tang::before{background:rgba(240,138,36,.5)}.card.t-leaf::before{background:rgba(111,168,106,.55)}
+.card.t-sea::before{background:rgba(111,175,203,.6)}.card.t-rose::before{background:rgba(232,132,107,.5)}
+.card h3{font-size:22px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.card p{font-size:18px;line-height:1.7;color:var(--ink-soft)}
+.card p b{color:var(--ink)}
+.emoji{font-size:30px;line-height:1}
+.tilt{will-change:transform}
+.tilt:hover{box-shadow:0 18px 36px rgba(120,80,40,.2)}
+.focus-group.has-focus .focus-item{opacity:.35;filter:saturate(.4) blur(.5px)}
+.focus-group.has-focus .focus-item.is-focused{opacity:1;filter:none;transform:scale(1.06) translateY(-6px)!important;z-index:5;box-shadow:0 24px 50px rgba(194,94,18,.28);border-color:var(--tang)}
+.focus-item{cursor:pointer}
+
+/* bubbles */
+.bubble{position:relative;background:#fff;border-radius:28px;padding:20px 26px;font-family:'Gaegu',cursive;font-size:28px;line-height:1.45;
+  box-shadow:0 8px 22px rgba(0,0,0,.1);color:var(--ink)}
+.bubble::after{content:"";position:absolute;bottom:-16px;left:46px;border:12px solid transparent;border-top:18px solid #fff;border-bottom:0}
+.bubble.r::after{left:auto;right:46px}
+.bubble b{color:#C25E12}
+.who{display:block;font-size:18px;color:var(--tang);margin-bottom:2px}
+
+/* popup trigger */
+.pop-btn{display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:13px 26px;border:none;border-radius:999px;cursor:pointer;
+  font-family:'Gaegu',cursive;font-size:24px;font-weight:700;color:#fff;background:linear-gradient(135deg,#F08A24,#F2B04E);
+  box-shadow:0 8px 20px rgba(240,138,36,.45),inset 0 -3px 0 rgba(0,0,0,.08);animation:breathe 2.4s ease-in-out infinite;position:relative}
+.pop-btn::after{content:"";position:absolute;inset:-6px;border-radius:999px;border:2px solid rgba(240,138,36,.5);animation:ring 2.4s ease-out infinite}
+.pop-btn.sky{background:linear-gradient(135deg,#6FAFCB,#7FB89A);box-shadow:0 8px 20px rgba(111,175,203,.45)}
+.pop-btn.sky::after{border-color:rgba(111,175,203,.5)}
+.pop-btn.gold{background:linear-gradient(135deg,#E5A94B,#F08A24)}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes ring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.25)}}
+
+/* popup modal */
+.popup-layer{position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+  background:rgba(50,40,30,0);backdrop-filter:blur(0);pointer-events:none;transition:background .4s,backdrop-filter .4s}
+.popup-layer.open{background:rgba(50,40,30,.45);backdrop-filter:blur(4px);pointer-events:auto}
+.popup{position:relative;width:820px;max-height:620px;background:#FFFBF3;border-radius:30px;padding:46px 54px 40px;text-align:center;
+  box-shadow:0 40px 90px rgba(0,0,0,.35);border:3px solid #F6D3A8;
+  transform:scale(.4) rotate(-6deg);opacity:0;transition:transform .6s cubic-bezier(.34,1.56,.64,1),opacity .35s}
+.popup-layer.open .popup{transform:none;opacity:1}
+.popup::before{content:"";position:absolute;inset:12px;border-radius:22px;border:2px dashed rgba(240,138,36,.35);pointer-events:none}
+.popup .ribbon{position:absolute;top:-24px;left:50%;transform:translateX(-50%);background:var(--tang);color:#fff;font-family:'Gaegu',cursive;font-weight:700;
+  font-size:24px;padding:8px 34px;border-radius:10px;box-shadow:0 6px 14px rgba(240,138,36,.4);white-space:nowrap}
+.popup .ribbon::before,.popup .ribbon::after{content:"";position:absolute;top:10px;border:16px solid #c96d16;z-index:-1}
+.popup .ribbon::before{left:-22px;border-left-color:transparent}
+.popup .ribbon::after{right:-22px;border-right-color:transparent}
+.popup h3{font-size:32px;margin:10px 0 18px;line-height:1.4}
+.popup h3 em{font-style:normal;color:#C25E12}
+.popup p{font-family:'Gowun Batang',serif;font-size:21px;line-height:1.85;color:var(--ink)}
+.popup p + p{margin-top:12px}
+.popup .note{font-size:17px;color:var(--ink-soft)}
+.popup .close-x{position:absolute;top:16px;right:20px;width:40px;height:40px;border-radius:50%;border:none;background:var(--paper2);font-size:22px;cursor:pointer;color:var(--ink-soft)}
+.popup .pop-art{width:110px;height:110px;margin:0 auto 4px;animation:bob 3s ease-in-out infinite}
+.popup .verse{margin-top:18px;padding:18px 24px;background:var(--sea-soft);border-radius:16px;font-family:'Gowun Batang',serif;font-size:21px;line-height:1.8}
+.popup .verse small{display:block;margin-top:6px;color:var(--ink-soft);font-size:15px}
+.spark{position:absolute;left:50%;top:50%;width:14px;height:14px;pointer-events:none;z-index:61;color:var(--honey);font-size:20px;line-height:1;animation:spark 1s ease-out forwards}
+@keyframes spark{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2) rotate(180deg);opacity:0}}
+.pop-src{display:none}
+
+/* motions */
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+@keyframes drift{0%{transform:translateX(-60px)}100%{transform:translateX(60px)}}
+@keyframes twinkle{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes flyaway{0%{transform:translate(0,0)}100%{transform:translate(200px,-120px)}}
+@keyframes flow{to{stroke-dashoffset:-40}}
+@keyframes rain{to{transform:translate(-24px,64px)}}
+@keyframes droop{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(-7deg)}}
+.bob{animation:bob 3.4s ease-in-out infinite}
+.sway{animation:sway 4s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom center}
+.drift{animation:drift 14s ease-in-out infinite alternate}
+.twinkle{animation:twinkle 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.sap{stroke-dasharray:8 12;animation:flow 1.2s linear infinite}
+.rain{animation:rain .7s linear infinite}
+.droop{animation:droop 5s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom center}
+svg{overflow:visible}
+
+/* cover */
+.cover{flex-direction:row;align-items:center;padding:0 80px;background:radial-gradient(ellipse at 75% 55%,#FFE3BE 0%,transparent 60%),linear-gradient(180deg,#FDF1DD,#F9E2C6)}
+.cover .ctext{flex:1.05;position:relative;z-index:3}
+.cover .label{display:inline-block;font-family:'Gaegu',cursive;font-size:22px;color:#fff;background:var(--leaf);padding:5px 18px;border-radius:999px;margin-bottom:18px}
+.cover h1{font-size:76px;line-height:1.2;color:#4E3626;letter-spacing:-1px}
+.cover h1 span{color:var(--tang)}
+.cover .sub{font-family:'Gowun Batang',serif;font-size:24px;margin-top:18px;color:var(--ink-soft)}
+.cover .vref{margin-top:14px;font-family:'Gowun Batang',serif;font-size:19px;line-height:1.7;color:var(--ink);background:rgba(255,255,255,.6);border-left:5px solid var(--tang);padding:12px 18px;border-radius:12px;max-width:560px}
+.cover .hint{margin-top:30px;font-family:'Gaegu',cursive;font-size:20px;color:var(--ink-soft);opacity:.85}
+.cover .cart{flex:.95;height:100%;position:relative}
+
+/* chapter */
+.chapter{align-items:center;justify-content:center;text-align:center}
+.chapter .num{font-family:'Gaegu',cursive;font-size:30px;color:var(--honey);letter-spacing:6px}
+.chapter h2{font-size:64px;margin:8px 0 14px}
+.chapter .line{width:0;height:3px;background:linear-gradient(90deg,transparent,var(--honey),transparent);margin:0 auto 18px;transition:width 1.4s ease .5s}
+.slide.active.chapter .line{width:380px}
+.chapter p{font-family:'Gowun Batang',serif;font-size:22px;opacity:.9}
+.chapter .ctx{position:relative;z-index:2;margin-top:-120px}
+
+/* grids */
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:8px}
+.grid4 .card{padding:26px 20px 22px;text-align:center}
+.grid4 .card h3{justify-content:center;font-size:21px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 24px}
+.grid3 .card{padding:20px 22px}
+.grid3 .card h3{font-size:20px}
+.grid3 .card p{font-size:17px}
+
+/* voices */
+.voices{position:relative;flex:1}
+.voice{position:absolute;font-family:'Gaegu',cursive;font-weight:700;color:#fff;text-shadow:0 2px 12px rgba(255,200,150,.6)}
+
+/* steps */
+.path-steps{display:flex;align-items:stretch;gap:0;margin-top:10px}
+.step{flex:1;text-align:center;position:relative;padding:0 10px}
+.step .dot{width:74px;height:74px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:34px;background:#fff;box-shadow:0 8px 18px rgba(120,80,40,.15);border:3px solid var(--tang-soft)}
+.step h4{font-family:'Gowun Batang',serif;font-size:20px;margin-bottom:6px}
+.step p{font-size:16px;color:var(--ink-soft);line-height:1.6}
+.step p b{color:var(--ink)}
+.step:not(:last-child)::after{content:"";position:absolute;top:37px;left:calc(50% + 44px);right:calc(-50% + 44px);border-top:3px dotted var(--tang)}
+
+/* quote */
+.quote{font-family:'Gowun Batang',serif;font-size:26px;line-height:1.7;padding:24px 34px;border-radius:22px;background:rgba(255,255,255,.6);border-left:6px solid var(--tang)}
+.quote b{color:#C25E12}
+.quote small{display:block;font-size:16px;color:var(--ink-soft);margin-top:4px}
+.night .quote{background:rgba(255,255,255,.1);border-left-color:var(--honey)}
+
+/* hud & overview */
+.nav-hud{position:fixed;right:22px;bottom:20px;z-index:100;display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;
+  background:rgba(255,248,236,.92);box-shadow:0 8px 24px rgba(0,0,0,.25);transition:opacity .6s;font-family:'Gaegu',cursive}
+.nav-hud.idle{opacity:.18}
+.nav-hud:hover{opacity:1}
+.hud-btn{width:38px;height:38px;border:none;border-radius:50%;background:transparent;font-size:17px;color:var(--ink);cursor:pointer}
+.hud-btn:hover{background:var(--tang-soft)}
+.hud-btn:disabled{opacity:.3;cursor:default}
+.hud-counter{min-width:66px;text-align:center;font-size:20px;font-weight:700;cursor:pointer;color:var(--ink)}
+.hud-sep{width:1px;height:22px;background:rgba(0,0,0,.15);margin:0 4px}
+.progress{position:fixed;left:0;top:0;height:4px;z-index:100;background:linear-gradient(90deg,var(--leaf),var(--tang));transition:width .5s}
+.overview-modal{position:fixed;inset:0;z-index:200;background:rgba(34,32,30,.95);padding:40px 56px;overflow:auto;opacity:0;pointer-events:none;transition:opacity .35s}
+.overview-modal.open{opacity:1;pointer-events:auto}
+.overview-header{display:flex;justify-content:space-between;align-items:baseline;color:#FFF3DF;margin-bottom:24px;gap:20px;flex-wrap:wrap}
+.overview-header h2{font-size:28px}
+.overview-header span{font-family:'Gaegu',cursive;font-size:20px;opacity:.75}
+.overview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.ov-item{background:#FFF8EC;border-radius:16px;padding:16px 18px;cursor:pointer;transition:transform .2s;border:3px solid transparent}
+.ov-item:hover{transform:translateY(-4px)}
+.ov-item.current{border-color:var(--tang)}
+.ov-num{font-family:'Gaegu',cursive;font-size:16px;color:var(--tang)}
+.ov-title{font-family:'Gowun Batang',serif;font-weight:700;font-size:17px;margin:4px 0}
+.ov-sub{font-size:13px;color:var(--ink-soft)}
+@media (prefers-reduced-motion:reduce){.bob,.sway,.drift,.twinkle,.sap,.rain,.droop,.petal,.pop-btn,.pop-btn::after{animation:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ===== SVG 일러스트 심볼 ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- 금빛 감귤나무 -->
+    <symbol id="gtree" viewBox="0 0 200 260">
+      <path d="M88 260 Q95 190 86 150 L114 150 Q105 190 112 260Z" fill="#8B5A3C"/>
+      <path d="M101 260 Q104 190 106 150 L114 150 Q105 190 112 260Z" fill="#6E4329"/>
+      <circle cx="100" cy="100" r="70" fill="#3F8A4A"/><circle cx="55" cy="120" r="45" fill="#4E9B55"/><circle cx="148" cy="118" r="48" fill="#357A40"/>
+      <circle cx="100" cy="60" r="48" fill="#4E9B55"/><circle cx="84" cy="44" r="16" fill="#fff" opacity=".1"/>
+      <g fill="#F7941D"><circle cx="60" cy="92" r="10"/><circle cx="98" cy="72" r="10"/><circle cx="138" cy="86" r="10"/><circle cx="156" cy="128" r="10"/><circle cx="112" cy="118" r="10"/><circle cx="70" cy="138" r="10"/><circle cx="40" cy="116" r="9"/><circle cx="128" cy="156" r="10"/><circle cx="86" cy="160" r="9"/><circle cx="100" cy="36" r="9"/><circle cx="142" cy="52" r="9"/><circle cx="168" cy="100" r="9"/><circle cx="62" cy="58" r="9"/></g>
+      <g fill="#fff" opacity=".5"><circle cx="57" cy="89" r="3"/><circle cx="95" cy="69" r="3"/><circle cx="135" cy="83" r="3"/><circle cx="153" cy="125" r="3"/><circle cx="109" cy="115" r="3"/><circle cx="67" cy="135" r="3"/><circle cx="125" cy="153" r="3"/><circle cx="97" cy="33" r="3"/><circle cx="139" cy="49" r="3"/><circle cx="59" cy="55" r="3"/></g>
+    </symbol>
+    <!-- 접붙여 감귤이 열린 탱이 -->
+    <symbol id="tgold" viewBox="0 0 200 260">
+      <use href="#gtree"/>
+      <rect x="88" y="176" width="24" height="16" rx="4" fill="#fff" stroke="#D9CFC2" stroke-width="1.5"/><path d="M88 184 h24" stroke="#D9CFC2" stroke-width="1.5"/>
+    </symbol>
+    <!-- 가시 많은 탱자나무 탱이 -->
+    <symbol id="tangi" viewBox="0 0 200 260">
+      <path d="M92 260 Q97 200 92 160 L108 160 Q103 200 109 260Z" fill="#7A5236"/>
+      <circle cx="100" cy="112" r="58" fill="#3E5C3A"/><circle cx="64" cy="124" r="38" fill="#4C6B45"/><circle cx="138" cy="120" r="40" fill="#44633F"/><circle cx="100" cy="76" r="42" fill="#4C6B45"/>
+      <path d="M164 108 l8 0 M155 140 l7 4 M44 140 l-7 4 M36 108 l-8 0 M45 76 l-7 -4 M68 40 l-4 -7 M100 32 l0 -8 M132 40 l4 -7 M155 76 l7 -4 M128 172 l4 7 M72 172 l-4 7" stroke="#DCE3AE" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M78 100 l-5 -4 M120 130 l5 -3 M96 60 l-2 -6 M140 98 l5 -2 M60 128 l-5 2" stroke="#DCE3AE" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+      <g fill="#C9CB4F" stroke="#A9AB3A" stroke-width="1"><circle cx="70" cy="112" r="6"/><circle cx="118" cy="92" r="6"/><circle cx="142" cy="134" r="6"/><circle cx="96" cy="140" r="6"/><circle cx="82" cy="80" r="5"/><circle cx="124" cy="62" r="5"/><circle cx="54" cy="142" r="5"/></g>
+    </symbol>
+    <!-- 접붙인 직후 -->
+    <symbol id="graft" viewBox="0 0 200 260">
+      <path d="M92 260 Q97 200 93 160 L107 160 Q103 200 109 260Z" fill="#7A5236"/>
+      <path d="M100 166 Q104 130 99 96" stroke="#6F8F3A" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <path d="M100 124 q-24 -6 -32 -26 q22 0 32 22Z" fill="#5AA946"/><path d="M101 110 q22 -12 34 -2 q-14 16 -34 6Z" fill="#6BB955"/><path d="M99 98 q-6 -18 4 -28 q8 16 -4 28Z" fill="#5AA946"/>
+      <rect x="89" y="150" width="22" height="18" rx="4" fill="#fff" stroke="#D9CFC2" stroke-width="1.5"/><path d="M89 156 h22 M89 162 h22" stroke="#D9CFC2" stroke-width="1.5"/>
+    </symbol>
+    <!-- 꽃이 핀 새 가지 -->
+    <symbol id="bloom" viewBox="0 0 200 260">
+      <path d="M92 260 Q97 200 93 160 L107 160 Q103 200 109 260Z" fill="#7A5236"/>
+      <path d="M100 166 Q104 140 100 112" stroke="#6F8F3A" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <circle cx="100" cy="100" r="46" fill="#47903A"/><circle cx="70" cy="110" r="30" fill="#5AA946"/><circle cx="130" cy="106" r="32" fill="#5AA946"/><circle cx="100" cy="74" r="32" fill="#6BB955"/>
+      <use href="#blossom" x="62" y="82" width="16" height="16"/><use href="#blossom" x="90" y="60" width="16" height="16"/><use href="#blossom" x="118" y="76" width="16" height="16"/>
+      <use href="#blossom" x="102" y="104" width="16" height="16"/><use href="#blossom" x="72" y="112" width="16" height="16"/><use href="#blossom" x="134" y="106" width="16" height="16"/><use href="#blossom" x="86" y="88" width="14" height="14"/>
+      <rect x="89" y="150" width="22" height="18" rx="4" fill="#fff" stroke="#D9CFC2" stroke-width="1.5"/><path d="M89 156 h22 M89 162 h22" stroke="#D9CFC2" stroke-width="1.5"/>
+    </symbol>
+    <symbol id="blossom" viewBox="0 0 30 30">
+      <g transform="translate(15 15)" fill="#fff" stroke="#EADFCB" stroke-width=".8"><ellipse rx="5" ry="8" cy="-7"/><ellipse rx="5" ry="8" cy="-7" transform="rotate(72)"/><ellipse rx="5" ry="8" cy="-7" transform="rotate(144)"/><ellipse rx="5" ry="8" cy="-7" transform="rotate(216)"/><ellipse rx="5" ry="8" cy="-7" transform="rotate(288)"/></g>
+      <circle cx="15" cy="15" r="3.6" fill="#F2C14E"/>
+    </symbol>
+    <symbol id="mandarin" viewBox="0 0 60 60">
+      <circle cx="30" cy="34" r="22" fill="#F7941D"/><circle cx="36" cy="40" r="16" fill="#E9821A" opacity=".35"/>
+      <ellipse cx="22" cy="26" rx="6" ry="4" fill="#fff" opacity=".5"/>
+      <path d="M30 13 v-5" stroke="#6E4329" stroke-width="3" stroke-linecap="round"/><path d="M31 10 q14 -10 24 -2 q-12 10 -24 2Z" fill="#4E9B55"/>
+    </symbol>
+    <symbol id="scion" viewBox="0 0 60 90">
+      <path d="M30 88 Q33 50 28 10" stroke="#6F8F3A" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M31 58 q-22 -6 -28 -24 q20 0 28 20Z" fill="#5AA946"/><path d="M30 40 q20 -10 28 -2 q-12 14 -28 6Z" fill="#6BB955"/><path d="M28 14 q-6 -12 4 -14 q6 8 -4 14Z" fill="#5AA946"/>
+    </symbol>
+    <!-- 과수원 할망 -->
+    <symbol id="halmang" viewBox="0 0 120 200">
+      <path d="M36 92 Q60 82 84 92 L102 190 Q60 200 18 190 Z" fill="#B5733A"/>
+      <path d="M46 116 L74 116 L80 184 Q60 190 40 184 Z" fill="#C98A4E"/><path d="M46 116 Q60 110 74 116" stroke="#8E5626" stroke-width="2" fill="none"/>
+      <path d="M40 100 L26 140 M80 100 L94 140" stroke="#B5733A" stroke-width="12" stroke-linecap="round"/>
+      <circle cx="25" cy="144" r="6.5" fill="#F1C9A0"/><circle cx="95" cy="144" r="6.5" fill="#F1C9A0"/>
+      <circle cx="60" cy="58" r="27" fill="#F3D2B5"/>
+      <path d="M34 60 Q32 36 60 36 Q88 36 86 60 Q80 46 60 46 Q40 46 34 60Z" fill="#BDB6AD"/>
+      <path d="M30 52 Q30 22 60 22 Q90 22 90 52 Q86 38 60 36 Q34 38 30 52Z" fill="#fff" stroke="#E6DED2" stroke-width="1.5"/>
+      <path d="M88 44 l14 -6 l-4 14Z" fill="#fff" stroke="#E6DED2" stroke-width="1.5"/>
+      <path d="M46 61 q4 -4 8 0 M66 61 q4 -4 8 0" stroke="#3d2a22" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <circle cx="43" cy="70" r="5" fill="#F0A58E" opacity=".55"/><circle cx="77" cy="70" r="5" fill="#F0A58E" opacity=".55"/>
+      <path d="M50 73 Q60 82 70 73" stroke="#a0574a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <path d="M40 54 l4 1 M80 54 l-4 1" stroke="#C9A58A" stroke-width="1.5" stroke-linecap="round"/>
+    </symbol>
+    <!-- 동박새 -->
+    <symbol id="bird" viewBox="0 0 60 50">
+      <path d="M10 30 l-10 -5 l3 10z" fill="#7F9530"/>
+      <ellipse cx="28" cy="30" rx="20" ry="14" fill="#9BB33C"/><ellipse cx="30" cy="37" rx="13" ry="6.5" fill="#F3EDC4"/>
+      <circle cx="42" cy="20" r="11" fill="#A9C044"/>
+      <circle cx="45" cy="18" r="4.4" fill="#fff"/><circle cx="45.8" cy="18" r="2.1" fill="#2b2b2b"/>
+      <path d="M52 20 l8 2 l-8 2z" fill="#4A4744"/>
+      <path d="M14 28 Q24 14 36 28 Q24 24 14 28" fill="#7F9530"/>
+    </symbol>
+    <symbol id="halla" viewBox="0 0 600 200">
+      <path d="M0 200 Q150 130 260 62 Q300 42 340 62 Q450 130 600 200Z" style="fill:var(--m,#9CC0A6)"/>
+      <path d="M236 78 Q262 58 282 50 Q300 44 318 50 Q340 58 364 78 Q344 72 330 82 Q312 70 298 80 Q282 70 266 82 Q252 72 236 78Z" style="fill:var(--cap,none)"/>
+    </symbol>
+    <symbol id="wall" viewBox="0 0 400 60"></symbol>
+    <symbol id="star" viewBox="0 0 20 20"><path d="M10 0 L12.6 7.4 L20 10 L12.6 12.6 L10 20 L7.4 12.6 L0 10 L7.4 7.4Z" fill="#FFE7A3"/></symbol>
+    <symbol id="cloud" viewBox="0 0 160 70"><path d="M20 60 Q0 60 4 44 Q8 28 28 32 Q32 8 60 12 Q78 -4 100 14 Q130 6 136 32 Q160 32 156 50 Q152 62 136 60Z" style="fill:var(--cl,#fff)"/></symbol>
+    <symbol id="moon" viewBox="0 0 100 100"><path d="M64 6 A46 46 0 1 0 94 72 A38 38 0 1 1 64 6Z" fill="#FFE7A3"/></symbol>
+    <symbol id="heart" viewBox="0 0 40 36"><path d="M20 34 C-6 16 4 -4 20 8 C36 -4 46 16 20 34Z" fill="#E8846B"/></symbol>
+    <symbol id="sprout" viewBox="0 0 80 100">
+      <path d="M40 100 V46" stroke="#5E9A58" stroke-width="5" stroke-linecap="round"/>
+      <path d="M40 56 Q14 52 10 26 Q36 26 40 56Z" fill="#6FA86A"/><path d="M40 48 Q64 42 70 14 Q44 16 40 48Z" fill="#86BC7E"/>
+    </symbol>
+    <symbol id="book" viewBox="0 0 120 90">
+      <path d="M60 14 Q34 0 6 8 V82 Q34 74 60 86 Q86 74 114 82 V8 Q86 0 60 14Z" fill="#FFF8EC" stroke="#C49A62" stroke-width="3"/>
+      <path d="M60 14 V86" stroke="#C49A62" stroke-width="3"/>
+      <g stroke="#E0C9A6" stroke-width="2"><path d="M16 26 Q34 20 50 26 M16 38 Q34 32 50 38 M16 50 Q34 44 50 50 M70 26 Q86 20 104 26 M70 38 Q86 32 104 38 M70 50 Q86 44 104 50"/></g>
+      <path d="M84 56 v20 M76 63 h16" stroke="#E8846B" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="progress" id="progressFill"></div>
+<div class="viewport">
+<div id="stage">
+  <div class="ambient" id="ambient"></div>
+
+  <!-- 1. 표지 -->
+  <section class="slide cover active" data-title="표지 · 탱이의 새 가지" data-sub="제주 감귤 접붙임으로 이해하는 거듭남">
+    <div class="ctext">
+      <div class="label anim d1">말씀을 읽는 동화 · 거듭남 이야기</div>
+      <h1 class="anim d2">탱이의<br/><span>새 가지</span></h1>
+      <p class="sub anim d3">제주 감귤 접붙임으로 이해하는 요한복음 3장 3절</p>
+      <p class="vref anim d4">사람이 거듭나지 아니하면<br/>하나님의 나라를 볼 수 없느니라</p>
+      <p class="hint anim d5">→ 를 눌러 책장을 넘겨 주세요 &nbsp;·&nbsp; ✨ 버튼을 누르면 숨은 이야기가 열려요</p>
+    </div>
+    <div class="cart">
+      <svg viewBox="0 0 560 720" style="position:absolute;inset:0;width:100%;height:100%">
+        <g class="drift" style="opacity:.9"><use href="#cloud" x="30" y="90" width="170" height="74"/></g>
+        <g class="drift" style="animation-duration:18s;opacity:.8"><use href="#cloud" x="320" y="170" width="130" height="56"/></g>
+        <circle cx="440" cy="110" r="56" fill="#FFD99A" opacity=".55"/><circle cx="440" cy="110" r="38" fill="#FFE7A3"/>
+        <use href="#halla" x="-60" y="300" width="680" height="226" style="--m:#A9C9B2;--cap:#fff"/>
+        <path d="M-20 520 Q280 500 580 520 V560 H-20Z" fill="#8EC5DB" opacity=".8"/>
+        <ellipse cx="280" cy="700" rx="330" ry="150" fill="#BFD8A8"/>
+        <g class="sway"><use href="#tgold" x="150" y="290" width="300" height="390"/></g>
+        <g class="bob"><use href="#halmang" x="30" y="460" width="120" height="200"/></g>
+        <g style="animation:flyaway 6s ease-in-out infinite alternate"><use href="#bird" x="250" y="330" width="56" height="46"/></g>
+        <use href="#wall" x="-30" y="640" width="620" height="93"/>
+        <g class="twinkle"><use href="#star" x="480" y="300" width="20" height="20"/></g>
+        <g class="twinkle" style="animation-delay:1s"><use href="#star" x="120" y="300" width="14" height="14"/></g>
+        <g class="bob" style="animation-delay:.8s"><use href="#mandarin" x="470" y="600" width="50" height="50"/></g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 2. 프롤로그 -->
+  <section class="slide" data-title="프롤로그 · 거듭남이란?" data-sub="습관 개선보다 더 깊은 변화">
+    <div class="kicker anim d1">프롤로그</div>
+    <h2 class="title anim d1">거듭남이란 <em>무엇일까요?</em></h2>
+    <div class="row">
+      <div class="col">
+        <p class="story anim d2">거듭남이란 단순히 <b>나쁜 습관을 고치거나</b>, 조금 <b>더 나은 사람이 되는 것</b>을 뜻하지 않아요.</p>
+        <p class="story anim d3" style="margin-top:16px">예수님은 사람이 거듭나지 않으면 <b>하나님의 나라를 볼 수 없다</b>고 말씀하셨어요. 오늘은 제주 감귤나무의 <b>접붙임</b>을 통해 그 뜻을 함께 묵상해 보아요.</p>
+        <button class="pop-btn anim d4" data-pop="p-word">✨ 오늘의 말씀 펼쳐 보기</button>
+      </div>
+      <div class="col anim pop d3" style="flex:.8;text-align:center">
+        <svg viewBox="0 0 400 340" style="width:100%">
+          <circle cx="200" cy="180" r="150" fill="#FDE0BF" opacity=".7"/>
+          <use href="#book" x="80" y="160" width="240" height="180"/>
+          <g class="bob"><use href="#mandarin" x="150" y="40" width="100" height="100"/></g>
+          <g class="twinkle"><use href="#blossom" x="70" y="90" width="34" height="34"/></g>
+          <g class="twinkle" style="animation-delay:.9s"><use href="#blossom" x="300" y="70" width="28" height="28"/></g>
+          <g class="twinkle" style="animation-delay:1.6s"><use href="#star" x="320" y="160" width="18" height="18"/></g>
+        </svg>
+      </div>
+    </div>
+    <div class="pop-src" id="p-word">
+      <div class="ribbon">요한복음 3장 3절</div>
+      <svg class="pop-art" viewBox="0 0 120 90"><use href="#book" x="0" y="0" width="120" height="90"/></svg>
+      <h3>“진실로 진실로 <em>네게 이르노니</em>”</h3>
+      <div class="verse">예수께서 대답하여 이르시되 진실로 진실로 네게 이르노니 사람이 거듭나지 아니하면 하나님의 나라를 볼 수 없느니라<small>요한복음 3:3</small></div>
+    </div>
+    <div class="pageno">— 2 —</div>
+  </section>
+
+  <!-- 3. Chapter 1 -->
+  <section class="slide night chapter" data-title="1장 · 돌담 안의 작은 나무" data-sub="달라지고 싶었던 탱이">
+    <div class="ctx">
+      <div class="num anim d1">CHAPTER 1</div>
+      <h2 class="anim d2">돌담 안의 작은 나무</h2>
+      <div class="line"></div>
+      <p class="anim d3">한라산이 보이는 제주 바닷가 과수원에서 이야기가 시작돼요</p>
+    </div>
+    <svg viewBox="0 0 1280 280" style="position:absolute;bottom:0;left:0;width:1280px">
+      <use href="#halla" x="290" y="10" width="700" height="233" style="--m:#2E4259;--cap:#e9eef2"/>
+      <path d="M0 210 Q320 180 640 200 T1280 195 V280 H0Z" fill="#1E2C3D"/>
+      <g class="sway"><use href="#gtree" x="130" y="90" width="110" height="143"/></g>
+      <g class="sway" style="animation-delay:1s"><use href="#gtree" x="1040" y="96" width="104" height="135"/></g>
+      <use href="#tangi" x="590" y="130" width="90" height="117"/>
+      <use href="#wall" x="0" y="226" width="430" height="64"/><use href="#wall" x="425" y="226" width="430" height="64"/><use href="#wall" x="850" y="226" width="430" height="64"/>
+    </svg>
+  </section>
+
+  <!-- 4. 탱이 소개 -->
+  <section class="slide" data-title="가시 많은 작은 나무, 탱이" data-sub="시큼한 열매만 열리던 탱자나무">
+    <div class="kicker anim d1">제주 바닷가 감귤 과수원</div>
+    <h2 class="title anim d1">금빛 나무들 사이, <em>가시 많은 작은 나무</em></h2>
+    <div class="row">
+      <div class="anim pop d2" style="flex:1.05;text-align:center">
+        <svg viewBox="0 0 560 420" style="width:540px">
+          <use href="#halla" x="30" y="50" width="500" height="166" style="--m:#B7D2BE"/>
+          <ellipse cx="280" cy="400" rx="280" ry="50" fill="#CFE2B9"/>
+          <g class="sway"><use href="#gtree" x="0" y="150" width="170" height="221"/></g>
+          <g class="sway" style="animation-delay:1.2s"><use href="#gtree" x="390" y="150" width="170" height="221"/></g>
+          <use href="#tangi" x="170" y="110" width="220" height="286"/>
+          <g class="bob"><use href="#bird" x="430" y="100" width="56" height="46"/></g>
+          <use href="#wall" x="-10" y="362" width="580" height="80"/>
+        </svg>
+      </div>
+      <div class="col">
+        <p class="story anim d3">까만 돌담이 빙 둘러싼 감귤 과수원. 겨울이 오면 나무마다 <b>금빛 감귤</b>이 주렁주렁 열렸어요.</p>
+        <p class="story anim d4" style="margin-top:14px">그런데 한가운데 선 <b>탱이</b>는 가시 많은 탱자나무였어요. 탱이에게는 작고 딱딱하고 <b>시큼한 열매</b>만 열렸지요.</p>
+        <div class="bubble anim pop d5" style="margin-top:26px;display:inline-block"><span class="who">탱이</span>“나도 달콤한 감귤을 맺고 싶어!”</div>
+      </div>
+    </div>
+    <div class="pageno">— 4 —</div>
+  </section>
+
+  <!-- 5. 탱이의 노력 -->
+  <section class="slide" data-title="달라지려고 애쓴 탱이" data-sub="배우기 · 좋은 자리 · 결심 · 버릇 고치기">
+    <div class="kicker anim d1">변하고 싶은 마음</div>
+    <h2 class="title anim d1">탱이는 <em>달라지려고</em> 무척 애썼어요</h2>
+    <div class="grid4 focus-group">
+      <div class="card t-sea focus-item tilt anim d2"><div class="emoji" style="font-size:40px;margin-bottom:8px">📚</div><h3>열심히 배우기</h3><p>옆 감귤나무에게 <b>열매 맺는 법</b>을 날마다 배웠어요.</p></div>
+      <div class="card t-honey focus-item tilt anim d3"><div class="emoji" style="font-size:40px;margin-bottom:8px">☀️</div><h3>좋은 자리 찾기</h3><p>햇볕 잘 드는 쪽으로 가지를 뻗으며 <b>좋은 환경</b>을 찾았어요.</p></div>
+      <div class="card t-tang focus-item tilt anim d4"><div class="emoji" style="font-size:40px;margin-bottom:8px">✊</div><h3>굳게 결심하기</h3><p>“올해는 꼭!” 해마다 <b>결심을 새롭게</b> 했어요.</p></div>
+      <div class="card t-leaf focus-item tilt anim d5"><div class="emoji" style="font-size:40px;margin-bottom:8px">✂️</div><h3>버릇 고치기</h3><p>뾰족한 가시를 감추며 <b>나쁜 버릇</b>을 고치려 했어요.</p></div>
+    </div>
+    <div class="center anim d6" style="flex:none;margin-top:26px">
+      <p class="story" style="font-size:22px">그런데 한 해가 지나도, 탱이 가지에는 또 <b>작고 시큼한 열매</b>만 달렸어요.</p>
+      <button class="pop-btn" data-pop="p-effort" style="margin-top:14px">✨ 사람도 이렇게 애쓰지요</button>
+    </div>
+    <div class="pop-src" id="p-effort">
+      <div class="ribbon">우리의 모습</div>
+      <h3>사람들도 <em>새롭게 변화되기</em>를 원해요</h3>
+      <p>교육을 받으면, 좋은 환경을 만들면, 결심을 새롭게 하고 나쁜 습관을 고치면 <b>이전과 다른 사람</b>이 될 수 있다고 생각하지요.</p>
+      <p>물론 교육과 환경의 변화도 중요해요. 생활 습관을 고치고 바른 방향으로 노력하는 것도 필요해요.</p>
+      <p class="note">그러나 예수님이 말씀하신 거듭남은 단순한 자기계발이나 습관 개선보다 <b>더 깊은 변화</b>예요.</p>
+    </div>
+    <div class="pageno">— 5 —</div>
+  </section>
+
+  <!-- 6. 꾸미기 -->
+  <section class="slide" data-title="감귤처럼 보이면 될까?" data-sub="종이공과 리본으로 꾸민 탱이">
+    <div class="kicker anim d1">탱이의 두 번째 방법</div>
+    <h2 class="title anim d1">주황 종이공과 리본으로 <em>꾸며 보았어요</em></h2>
+    <div class="row">
+      <div class="col">
+        <p class="story anim d2">탱이는 바람에 날려 온 <b>주황 종이공</b>과 알록달록 <b>리본</b>을 가지마다 매달았어요.</p>
+        <p class="story anim d3" style="margin-top:12px">멀리서 보면 정말 감귤나무 같았지요. 지나가던 사람들도 “어머, 예쁘다!” 했어요.</p>
+        <div class="bubble anim pop d4" style="margin-top:24px;display:inline-block;font-size:26px"><span class="who">동박새</span>“예쁘긴 한데… 속에 아무것도 없는걸.<br/>이건 감귤이 아니야.”</div>
+        <div><button class="pop-btn sky anim d5" data-pop="p-outside">✨ 겉모습과 속 생명</button></div>
+      </div>
+      <div class="anim pop d3" style="flex:.85;text-align:center">
+        <svg viewBox="0 0 420 420" style="width:400px">
+          <circle cx="210" cy="210" r="180" fill="#FDE0BF" opacity=".6"/>
+          <ellipse cx="210" cy="398" rx="170" ry="18" fill="#E6D3B4"/>
+          <use href="#tangi" x="80" y="60" width="260" height="338"/>
+          <path d="M126 140 Q210 112 296 150" stroke="#F2C14E" stroke-width="4" fill="none" stroke-dasharray="1 9" stroke-linecap="round"/>
+          <g stroke="#fff" stroke-width="1.5"><path d="M150 182 v18 M205 212 v18 M265 172 v18 M185 132 v18 M245 122 v18"/></g>
+          <g fill="#FFA53D" stroke="#D97A12" stroke-width="1.5"><circle cx="150" cy="212" r="12"/><circle cx="205" cy="242" r="12"/><circle cx="265" cy="202" r="12"/><circle cx="185" cy="162" r="12"/><circle cx="245" cy="152" r="12"/></g>
+          <g stroke="#D97A12" stroke-width="1.2"><path d="M139 208 h22 M194 238 h22 M254 198 h22 M174 158 h22 M234 148 h22"/></g>
+          <g stroke="#E8846B" stroke-width="4" fill="none" stroke-linecap="round"><path d="M122 176 q14 8 0 20 M122 176 q-14 8 0 20"/><path d="M296 230 q14 8 0 20 M296 230 q-14 8 0 20"/></g>
+          <g class="bob"><use href="#bird" x="40" y="214" width="54" height="45"/></g>
+          <text x="20" y="200" font-family="Gaegu" font-size="26" fill="#E8846B">콕!</text>
+        </svg>
+      </div>
+    </div>
+    <div class="pop-src" id="p-outside">
+      <div class="ribbon" style="background:#6FAFCB">겉모습 vs 생명</div>
+      <svg class="pop-art" viewBox="0 0 60 60"><use href="#mandarin" x="0" y="0" width="60" height="60"/></svg>
+      <h3>겉모습만 조금 달라지는 것이 <em>아니에요</em></h3>
+      <p>나무의 겉모습을 꾸민다고 해서 <b>새로운 열매가 맺히는 것은 아니에요.</b></p>
+      <p>예수님이 말씀하신 거듭남은 <b>생명의 근원이 새로워지는 변화</b>예요.</p>
+    </div>
+    <div class="pageno">— 6 —</div>
+  </section>
+
+  <!-- 7. 그날 밤 -->
+  <section class="slide night" data-title="왜 나는 그대로일까?" data-sub="자기 힘의 한계">
+    <div class="kicker anim d1">그날 밤, 탱이는</div>
+    <h2 class="title anim d1">애쓰면 애쓸수록 <em>더 지쳐 갔어요</em></h2>
+    <div class="voices">
+      <svg viewBox="0 0 1130 420" style="position:absolute;inset:0;width:100%;height:100%">
+        <use href="#moon" x="980" y="0" width="80" height="80"/>
+        <g class="twinkle"><use href="#star" x="60" y="20" width="16" height="16"/></g>
+        <g class="twinkle" style="animation-delay:1s"><use href="#star" x="880" y="70" width="18" height="18"/></g>
+        <g class="twinkle" style="animation-delay:.4s"><use href="#star" x="640" y="0" width="12" height="12"/></g>
+        <ellipse cx="110" cy="408" rx="120" ry="14" fill="#1E2C3D"/>
+        <g class="droop"><use href="#tangi" x="10" y="160" width="190" height="247"/></g>
+        <path d="M128 268 q-4 10 0 14 q4 -4 0 -14Z" fill="#BFE3F2" class="twinkle"/>
+      </svg>
+      <div class="voice anim d2" style="left:230px;top:290px;font-size:22px;opacity:.65">(올해는 꼭… 올해는 꼭…)</div>
+      <div class="voice anim d4" style="left:330px;top:170px;font-size:36px">“더 열심히 하면 되겠지?”</div>
+      <div class="voice anim pop d6" style="left:400px;top:40px;font-size:50px;color:#FFE7A3">“그런데… 왜 나는 그대로일까?”</div>
+      <button class="pop-btn gold anim d7" data-pop="p-self" style="position:absolute;right:20px;bottom:0">✨ 꼭 기억할 것</button>
+    </div>
+    <div class="pop-src" id="p-self">
+      <div class="ribbon" style="background:#E5A94B">우리의 한계</div>
+      <svg class="pop-art" viewBox="0 0 100 100"><use href="#sprout" x="10" y="0" width="80" height="100"/></svg>
+      <h3>자신의 힘만으로는 <em>마음의 근본까지</em><br/>새롭게 하기 어려워요</h3>
+      <p>결심을 반복하고 더 열심히 노력해도, 마음속의 <b>죄와 연약함</b>이 완전히 사라지는 것은 아니에요.</p>
+      <p>그래서 성경은 우리에게 <b>새로운 생명</b>이 필요하다고 말씀해요.</p>
+    </div>
+    <div class="pageno">— 7 —</div>
+  </section>
+
+  <!-- 8. Chapter 2 -->
+  <section class="slide night chapter" data-title="2장 · 할망의 새 가지" data-sub="생명 있는 가지가 이어지다">
+    <div class="ctx">
+      <div class="num anim d1">CHAPTER 2</div>
+      <h2 class="anim d2">할망의 새 가지</h2>
+      <div class="line"></div>
+      <p class="anim d3">생명 있는 가지가 이어지면, 무슨 일이 생길까요?</p>
+    </div>
+    <svg viewBox="0 0 1280 280" style="position:absolute;bottom:0;left:0;width:1280px">
+      <circle cx="640" cy="150" r="80" fill="#F2C14E" opacity=".22"><animate attributeName="r" values="74;90;74" dur="4s" repeatCount="indefinite"/></circle>
+      <path d="M0 210 Q320 180 640 200 T1280 195 V280 H0Z" fill="#1E2C3D"/>
+      <use href="#halmang" x="585" y="50" width="110" height="183"/>
+      <g class="twinkle"><use href="#scion" x="680" y="100" width="40" height="60"/></g>
+      <g class="twinkle"><use href="#star" x="300" y="40" width="18" height="18"/></g>
+      <g class="twinkle" style="animation-delay:1s"><use href="#star" x="960" y="60" width="14" height="14"/></g>
+      <use href="#wall" x="0" y="226" width="430" height="64"/><use href="#wall" x="425" y="226" width="430" height="64"/><use href="#wall" x="850" y="226" width="430" height="64"/>
+    </svg>
+  </section>
+
+  <!-- 9. 할망 -->
+  <section class="slide" data-title="과수원 할망" data-sub="싱싱한 새 가지를 들고 오다">
+    <div class="kicker anim d1">해질녘의 손님</div>
+    <h2 class="title anim d1">할망이 <em>싱싱한 새 가지</em>를 들고 왔어요</h2>
+    <div class="row">
+      <div class="anim pop d2" style="flex:.95;text-align:center">
+        <svg viewBox="0 0 460 400" style="width:450px">
+          <circle cx="230" cy="180" r="160" fill="#FDD7A8" opacity=".75"/>
+          <ellipse cx="230" cy="372" rx="220" ry="26" fill="#E6D3B4"/>
+          <use href="#tangi" x="30" y="80" width="210" height="273"/>
+          <g class="bob"><use href="#halmang" x="270" y="150" width="130" height="217"/>
+            <g transform="translate(373 300) rotate(-25)"><use href="#scion" x="-20" y="-80" width="44" height="66"/></g>
+          </g>
+          <g class="twinkle"><use href="#star" x="400" y="180" width="18" height="18"/></g>
+          <use href="#wall" x="-10" y="350" width="480" height="70"/>
+        </svg>
+      </div>
+      <div class="col">
+        <p class="story anim d3">과수원을 돌보는 <b>할망</b>이 탱이 곁에 와 앉았어요. 손에는 과수원에서 가장 좋은 감귤나무에서 가져온 <b>새 가지</b>가 들려 있었어요.</p>
+        <div class="bubble r anim pop d4" style="margin-top:22px;font-size:26px"><span class="who">할망</span>“탱아, 꾸미느라 애썼구나. 그런데 감귤이 열리려면 <b>생명 있는 가지</b>가 네게 이어져야 한단다.”</div>
+        <button class="pop-btn anim d5" data-pop="p-connect">✨ 할망의 이야기 더 듣기</button>
+      </div>
+    </div>
+    <div class="pop-src" id="p-connect">
+      <div class="ribbon">생명 있는 가지</div>
+      <svg class="pop-art" viewBox="0 0 60 90"><use href="#scion" x="0" y="0" width="60" height="90"/></svg>
+      <h3>가꾸는 일도 필요하지만, <em>이어지는 것</em>이 먼저란다</h3>
+      <p>좋은 비료를 주고 가지를 다듬는 일도 필요해요. 하지만 열매를 맺기 위해서는 <b>생명 있는 가지가 나무에 연결</b>되어야 해요.</p>
+      <p class="note">사람도 마찬가지예요.</p>
+    </div>
+    <div class="pageno">— 9 —</div>
+  </section>
+
+  <!-- 10. 있는 모습 그대로 -->
+  <section class="slide" data-title="있는 모습 그대로" data-sub="먼저 완벽해지지 않아도 돼">
+    <div class="kicker anim d1">탱이의 망설임</div>
+    <h2 class="title anim d1">“먼저 <em>좋은 나무</em>가 되어야 하지 않을까요?”</h2>
+    <div class="row">
+      <div class="col center" style="flex:.85">
+        <div class="bubble anim pop d2" style="font-size:27px"><span class="who">탱이</span>“할망, 저는 가시도 많고<br/>열매도 시큼해요…”</div>
+        <svg viewBox="0 0 240 250" style="width:220px;margin-top:22px" class="anim d3">
+          <ellipse cx="120" cy="244" rx="90" ry="10" fill="#E6D3B4"/>
+          <g class="droop"><use href="#tangi" x="30" y="10" width="180" height="234"/></g>
+        </svg>
+      </div>
+      <div class="col">
+        <div class="bubble r anim pop d4" style="font-size:27px"><span class="who">할망</span>“아니란다. 먼저 완벽해질 필요는 없어. <b>있는 모습 그대로</b> 오면 돼. 새 생명은 내가 이어 줄게.”</div>
+        <p class="story anim d5" style="margin-top:28px">탱이는 처음으로 자기 힘으로 애쓰기를 멈추고, <b>할망의 손에 몸을 맡겼어요.</b></p>
+        <button class="pop-btn sky anim d6" data-pop="p-invite">✨ 예수님의 초대</button>
+      </div>
+    </div>
+    <div class="pop-src" id="p-invite">
+      <div class="ribbon" style="background:#6FAFCB">예수님의 초대</div>
+      <svg class="pop-art" viewBox="0 0 40 36"><use href="#heart" x="0" y="0" width="40" height="36"/></svg>
+      <h3>예수님은 우리에게 먼저<br/><em>완벽해지라</em>고 하지 않으세요</h3>
+      <p><b>있는 모습 그대로</b> 주님께 나아오라고 말씀하세요.</p>
+      <p>그리고 예수님 안에서 <b>새로운 생명</b>을 얻으라고 우리를 초대하세요.</p>
+    </div>
+    <div class="pageno">— 10 —</div>
+  </section>
+
+  <!-- 11. 접붙이는 날 -->
+  <section class="slide" data-title="접붙이는 날" data-sub="옛 가지를 자르고 새 가지를 잇다">
+    <div class="kicker anim d1">할망의 손길</div>
+    <h2 class="title anim d1">옛 가지를 자르고, <em>새 가지를 이었어요</em></h2>
+    <div class="path-steps">
+      <div class="step anim d2"><div class="dot">✂️</div><h4>옛 가지 잘라 내기</h4><p>시큼한 열매만 맺던 가지를<br/>조심조심 잘라 냈어요</p></div>
+      <div class="step anim d3"><div class="dot">🌿</div><h4>새 가지 맞추기</h4><p>좋은 감귤나무의 새 가지를<br/><b>꼭 맞추어</b> 붙였어요</p></div>
+      <div class="step anim d4"><div class="dot">🎀</div><h4>끈으로 감싸기</h4><p>떨어지지 않도록<br/>하얀 끈으로 단단히 감쌌어요</p></div>
+      <div class="step anim d5"><div class="dot">💧</div><h4>뿌리와 하나 되기</h4><p>뿌리의 물이<br/><b>새 가지로</b> 올라가기 시작해요</p></div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <div class="anim pop d5" style="flex:.45;text-align:center">
+        <svg viewBox="0 0 220 230" style="width:200px">
+          <ellipse cx="110" cy="224" rx="90" ry="10" fill="#E6D3B4"/>
+          <use href="#graft" x="10" y="-30" width="200" height="260"/>
+          <g class="twinkle"><use href="#star" x="150" y="40" width="16" height="16"/></g>
+        </svg>
+      </div>
+      <div class="col anim d6">
+        <div class="quote" style="font-size:24px">“이제 이 가지는 <b>네 뿌리와 하나</b>가 될 거야. 네 뿌리로 올라온 물이 이 가지를 살리고, 이 가지가 네게 <b>새 열매</b>를 맺게 해 줄 거란다.”</div>
+        <button class="pop-btn" data-pop="p-real">✨ 진짜 감귤 접붙임 이야기</button>
+      </div>
+    </div>
+    <div class="pop-src" id="p-real">
+      <div class="ribbon">제주 과수원 이야기</div>
+      <svg class="pop-art" viewBox="0 0 60 60"><use href="#mandarin" x="0" y="0" width="60" height="60"/></svg>
+      <h3>감귤은 <em>접붙여서</em> 키우기도 해요</h3>
+      <p>감귤류는 원하는 열매를 맺도록 <b>튼튼한 나무에 새로운 가지를 접붙여</b> 재배하기도 해요.</p>
+      <p>접붙임이 이루어지면 새 가지는 나무의 <b>뿌리와 연결되어</b> 자라고, 때가 되면 그 가지에 감귤 열매가 맺혀요.</p>
+      <p class="note">이야기 속 탱이처럼, 튼튼한 탱자나무는 감귤을 접붙이는 바탕나무로 널리 쓰여 왔어요.</p>
+    </div>
+    <div class="pageno">— 11 —</div>
+  </section>
+
+  <!-- 12. 생명이 흐르다 -->
+  <section class="slide spring" data-title="생명이 흐르기 시작했어요" data-sub="이어졌기 때문에 생긴 일">
+    <div class="kicker anim d1">봄이 왔어요</div>
+    <h2 class="title anim d1">뿌리에서 새 가지까지, <em>생명이 흘렀어요</em></h2>
+    <div class="row">
+      <div class="anim pop d2" style="flex:.9;text-align:center">
+        <svg viewBox="0 0 480 440" style="width:420px">
+          <circle cx="240" cy="190" r="170" fill="#FFF6D6" opacity=".8"/>
+          <ellipse cx="240" cy="418" rx="210" ry="22" fill="#CFE2B9"/>
+          <use href="#bloom" x="90" y="20" width="300" height="390"/>
+          <path d="M240 416 L240 262 Q245 230 240 190" stroke="#FFD23F" stroke-width="5" fill="none" stroke-linecap="round" class="sap"/>
+          <path d="M200 424 q40 -16 80 0 M222 416 l-22 18 M258 416 l22 18" stroke="#8a5a34" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <g style="animation:flyaway 6s ease-in-out infinite alternate"><use href="#bird" x="60" y="120" width="54" height="45"/></g>
+          <g class="twinkle"><use href="#blossom" x="400" y="80" width="24" height="24"/></g>
+          <g class="twinkle" style="animation-delay:1.2s"><use href="#blossom" x="40" y="260" width="20" height="20"/></g>
+        </svg>
+      </div>
+      <div class="col">
+        <p class="story anim d3">땅속 뿌리에서 올라온 생명이 줄기를 지나 <b>새 가지까지</b> 흘러갔어요. 연둣빛 잎이 돋고, 하얀 감귤꽃이 피어 과수원 가득 향기가 퍼졌어요.</p>
+        <p class="story anim d4" style="margin-top:14px">탱이가 애써서 만든 것이 아니었어요.<br/><b>이어졌기 때문에</b> 생긴 일이었어요.</p>
+        <button class="pop-btn sky anim d5" data-pop="p-new">✨ 새로운 피조물</button>
+      </div>
+    </div>
+    <div class="pop-src" id="p-new">
+      <div class="ribbon" style="background:#6FAFCB">고린도후서 5장 17절</div>
+      <svg class="pop-art" viewBox="0 0 100 100"><use href="#sprout" x="10" y="0" width="80" height="100"/></svg>
+      <h3>그리스도 안에 있으면 <em>새로운 피조물</em></h3>
+      <div class="verse">그런즉 누구든지 그리스도 안에 있으면 새로운 피조물이라 이전 것은 지나갔으니 보라 새 것이 되었도다<small>고린도후서 5:17</small></div>
+    </div>
+    <div class="pageno">— 12 —</div>
+  </section>
+
+  <!-- 13. 태풍 -->
+  <section class="slide night" data-title="태풍이 불던 밤" data-sub="넘어져도 다시 일어나는 힘">
+    <div class="kicker anim d1">여름 끝 무렵</div>
+    <h2 class="title anim d1">흔들리고, <em>넘어진</em> 밤</h2>
+    <div class="row">
+      <div class="anim pop d2" style="flex:.85;text-align:center;position:relative">
+        <svg viewBox="0 0 460 420" style="width:420px">
+          <use href="#cloud" x="40" y="-10" width="200" height="88" style="--cl:#7D8C99"/>
+          <use href="#cloud" x="230" y="10" width="180" height="78" style="--cl:#6A7986"/>
+          <g class="rain" stroke="#CFE3EE" stroke-width="2" stroke-linecap="round" opacity=".7"><path d="M40 90 l-10 26 M100 120 l-10 26 M160 80 l-10 26 M220 130 l-10 26 M280 90 l-10 26 M340 120 l-10 26 M400 85 l-10 26 M70 190 l-10 26 M130 230 l-10 26 M370 200 l-10 26 M430 160 l-10 26 M20 270 l-10 26 M410 260 l-10 26 M60 330 l-10 26 M390 330 l-10 26"/></g>
+          <ellipse cx="230" cy="408" rx="200" ry="18" fill="#1E2C3D"/>
+          <g transform="rotate(-12 230 408)"><use href="#bloom" x="80" y="18" width="300" height="390"/></g>
+          <path d="M320 404 q20 -8 44 -18" stroke="#6F8F3A" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M350 392 q10 -14 22 -12 q-4 12 -22 12Z" fill="#5AA946"/>
+        </svg>
+      </div>
+      <div class="col">
+        <p class="story anim d3">커다란 태풍에 탱이는 이리저리 흔들리다 <b>가지 하나가 부러지고</b> 말았어요.</p>
+        <div class="bubble anim pop d4" style="margin-top:18px;display:inline-block;font-size:26px"><span class="who">탱이</span>“역시 나는 안 되나 봐… 또 넘어졌어.”</div>
+        <p class="story anim d5" style="margin-top:22px;font-size:21px">아침이 되자 할망이 와서 부러진 곳을 다시 묶어 주었어요. “넘어질 수도 있어. 그래도 <b>새 가지는 여전히 네게 꼭 붙어 있잖니.</b>”</p>
+        <button class="pop-btn gold anim d6" data-pop="p-weak">✨ 다시 일어나는 힘</button>
+      </div>
+    </div>
+    <div class="pop-src" id="p-weak">
+      <div class="ribbon" style="background:#E5A94B">연약함과 은혜</div>
+      <h3>거듭난 사람에게도 <em>연약함</em>은 있어요</h3>
+      <p>때로는 넘어지고, <b>같은 실수를 반복</b>하기도 해요.</p>
+      <p>그러나 이제는 혼자 힘으로만 살아가는 사람이 아니에요. 예수 그리스도 안에서 <b>하나님의 은혜를 의지하며 다시 일어나는 사람</b>이에요.</p>
+    </div>
+    <div class="pageno">— 13 —</div>
+  </section>
+
+  <!-- 14. 금빛 감귤 -->
+  <section class="slide dawn" data-title="금빛 감귤이 열렸어요" data-sub="생명의 뿌리부터 새로워지다">
+    <div class="center">
+      <div class="kicker anim d1" style="justify-content:center">한라산에 하얀 눈이 덮일 무렵</div>
+      <h2 class="anim d2" style="font-size:44px;line-height:1.45">탱이는 겉모습만 바뀐 게 아니에요.<br/><span style="color:#C25E12">생명의 뿌리부터</span> 새로워졌어요</h2>
+      <svg viewBox="0 0 700 270" style="width:680px;margin:10px 0 0" class="anim d3">
+        <use href="#halla" x="0" y="40" width="700" height="233" style="--m:#C3D9C6;--cap:#fff"/>
+        <ellipse cx="350" cy="262" rx="340" ry="22" fill="#CFE2B9"/>
+        <g class="sway"><use href="#tgold" x="250" y="0" width="200" height="260"/></g>
+        <g class="bob"><use href="#halmang" x="470" y="100" width="96" height="160"/></g>
+        <path d="M560 236 h46 l-6 26 h-34Z" fill="#C8954F"/><path d="M562 236 q21 -22 42 0" stroke="#8a5a34" stroke-width="3" fill="none"/>
+        <use href="#mandarin" x="562" y="214" width="22" height="22"/><use href="#mandarin" x="580" y="212" width="22" height="22"/>
+        <g style="animation:flyaway 5s ease-in-out infinite alternate"><use href="#bird" x="130" y="120" width="56" height="46"/></g>
+        <g class="twinkle"><use href="#star" x="200" y="40" width="18" height="18"/></g>
+        <g class="twinkle" style="animation-delay:.8s"><use href="#star" x="470" y="30" width="14" height="14"/></g>
+      </svg>
+      <button class="pop-btn anim pop d4" data-pop="p-gold" style="font-size:25px">✨ 동박새가 외쳤어요</button>
+    </div>
+    <div class="pop-src" id="p-gold">
+      <div class="ribbon">금빛 감귤</div>
+      <svg class="pop-art" viewBox="0 0 60 60"><use href="#mandarin" x="0" y="0" width="60" height="60"/></svg>
+      <h3>“탱아! <em>진짜 감귤</em>이야! 속까지 달콤해!”</h3>
+      <p>결심을 더 세게 해서 바뀐 것도, 예쁘게 꾸며서 바뀐 것도 아니었어요.</p>
+      <p>새 생명이 이어져서, <b>새 나무가 된 것</b>이었어요.</p>
+    </div>
+    <div class="pageno">— 14 —</div>
+  </section>
+
+  <!-- 15. Chapter 3 -->
+  <section class="slide night chapter" data-title="3장 · 말씀으로 다시 읽기" data-sub="요한복음 3:3 · 고린도후서 5:17 · 요한복음 1:12">
+    <div class="ctx">
+      <div class="num anim d1">CHAPTER 3</div>
+      <h2 class="anim d2">말씀으로 다시 읽기</h2>
+      <div class="line"></div>
+      <p class="anim d3">탱이 이야기를 성경 말씀에 비추어 보아요</p>
+    </div>
+    <svg viewBox="0 0 1280 280" style="position:absolute;bottom:0;left:0;width:1280px">
+      <path d="M0 210 Q320 180 640 200 T1280 195 V280 H0Z" fill="#1E2C3D"/>
+      <use href="#book" x="560" y="110" width="160" height="120"/>
+      <g class="twinkle"><use href="#star" x="520" y="80" width="18" height="18"/></g>
+      <g class="twinkle" style="animation-delay:.8s"><use href="#star" x="740" y="70" width="14" height="14"/></g>
+      <g class="sway"><use href="#tgold" x="160" y="90" width="110" height="143"/></g>
+      <g class="sway" style="animation-delay:1s"><use href="#tgold" x="1010" y="96" width="104" height="135"/></g>
+      <use href="#wall" x="0" y="226" width="430" height="64"/><use href="#wall" x="425" y="226" width="430" height="64"/><use href="#wall" x="850" y="226" width="430" height="64"/>
+    </svg>
+  </section>
+
+  <!-- 16. 두 가지 변화 -->
+  <section class="slide" data-title="고쳐 쓰는 것과 새로 태어나는 것" data-sub="요한복음 3장 3절">
+    <div class="kicker anim d1">요한복음 3장 3절</div>
+    <h2 class="title anim d1">조금 고치는 것과 <em>새로 태어나는 것</em></h2>
+    <div class="row focus-group" style="align-items:stretch">
+      <div class="card t-rose focus-item tilt anim left d2" style="flex:1;padding:28px"><div class="emoji" style="font-size:44px">🎀</div><h3 style="font-size:25px;margin-top:8px">겉모습의 변화</h3><p style="font-size:19px">교육 · 환경 · 결심 · 습관 개선.<br/>필요하고 좋은 노력이지만, <b>마음의 근본</b>까지 새롭게 하기는 어려워요.</p><p style="margin-top:10px">— 탱이의 결심, 종이공과 리본</p></div>
+      <div class="center anim pop d3" style="flex:.3"><span class="hand" style="font-size:44px;color:var(--tang);font-weight:700">vs</span></div>
+      <div class="card t-leaf focus-item tilt anim right d4" style="flex:1;padding:28px"><div class="emoji" style="font-size:44px">🌱</div><h3 style="font-size:25px;margin-top:8px">거듭남</h3><p style="font-size:19px"><b>생명의 근원이 새로워지는 변화.</b><br/>예수 그리스도 안에서 새로운 생명을 얻는 거예요.</p><p style="margin-top:10px">— 할망이 이어 준 새 가지</p></div>
+    </div>
+    <div class="quote anim d5" style="margin-top:24px;font-size:22px">진실로 진실로 네게 이르노니 사람이 <b>거듭나지 아니하면</b> 하나님의 나라를 볼 수 없느니라<small>요한복음 3:3</small></div>
+    <div class="pageno">— 16 —</div>
+  </section>
+
+  <!-- 17. 새로운 피조물 -->
+  <section class="slide" data-title="새로운 피조물" data-sub="고린도후서 5장 17절">
+    <div class="kicker anim d1">고린도후서 5장 17절</div>
+    <h2 class="title anim d1">이전 것은 지나갔으니 <em>보라 새 것이 되었도다</em></h2>
+    <div class="row">
+      <div class="col">
+        <p class="story anim d2">거듭남은 과거의 나를 조금 고쳐서 더 나은 사람이 되는 것<b>만</b>을 뜻하지 않아요.</p>
+        <p class="story anim d3" style="margin-top:14px"><b>예수 그리스도 안에서 새로운 생명</b>을 얻는 거예요. 이전의 죄와 상처에만 매여 살던 사람이 예수님을 바라보고 <b>새로운 방향</b>으로 살아가기 시작하는 거예요.</p>
+      </div>
+      <div class="anim pop d3" style="flex:1;text-align:center">
+        <svg viewBox="0 0 520 340" style="width:100%">
+          <ellipse cx="110" cy="290" rx="100" ry="14" fill="#E6D3B4"/><ellipse cx="410" cy="290" rx="110" ry="14" fill="#CFE2B9"/>
+          <use href="#tangi" x="20" y="60" width="180" height="234" opacity=".45"/>
+          <path d="M210 170 H310" stroke="#F08A24" stroke-width="5" stroke-dasharray="10 10" fill="none"><animate attributeName="stroke-dashoffset" from="0" to="-40" dur="1.2s" repeatCount="indefinite"/></path>
+          <path d="M306 156 l18 14 l-18 14" stroke="#F08A24" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <g class="sway"><use href="#tgold" x="310" y="30" width="200" height="260"/></g>
+          <text x="110" y="330" text-anchor="middle" font-family="Gaegu" font-size="26" fill="#75695B">이전 것</text>
+          <text x="410" y="330" text-anchor="middle" font-family="Gaegu" font-size="26" fill="#C25E12" font-weight="700">새 것</text>
+          <g class="twinkle"><use href="#star" x="480" y="30" width="18" height="18"/></g>
+          <g class="twinkle" style="animation-delay:1s"><use href="#star" x="300" y="70" width="14" height="14"/></g>
+        </svg>
+      </div>
+    </div>
+    <div class="pageno">— 17 —</div>
+  </section>
+
+  <!-- 18. 영접 -->
+  <section class="slide" data-title="예수님을 영접한다는 것" data-sub="요한복음 1장 12절">
+    <div class="kicker anim d1">요한복음 1장 12절</div>
+    <h2 class="title anim d1">예수님을 <em>영접한다</em>는 것은</h2>
+    <div class="path-steps">
+      <div class="step anim d2"><div class="dot">🙇</div><h4>인정하기</h4><p>내가 나 자신을<br/><b>구원할 수 없다</b>는 사실을 인정해요</p></div>
+      <div class="step anim d3"><div class="dot">✝️</div><h4>믿기</h4><p>예수님을<br/><b>나의 구주</b>로 믿어요</p></div>
+      <div class="step anim d4"><div class="dot">🏡</div><h4>모시기</h4><p>예수님을<br/><b>내 삶의 주인</b>으로 받아들여요</p></div>
+      <div class="step anim d5"><div class="dot">🤲</div><h4>맡기기</h4><p>예수님께<br/><b>나의 삶을</b> 맡겨요</p></div>
+    </div>
+    <div class="quote anim d6" style="margin-top:30px;font-size:23px;text-align:center">영접하는 자 곧 그 이름을 믿는 자들에게는 <b>하나님의 자녀가 되는 권세</b>를 주셨으니<small>요한복음 1:12</small></div>
+    <div class="center anim d7" style="flex:none"><button class="pop-btn sky" data-pop="p-receive" style="margin-top:18px">✨ 교회에 다니는 것과 같을까?</button></div>
+    <div class="pop-src" id="p-receive">
+      <div class="ribbon" style="background:#6FAFCB">영접의 의미</div>
+      <svg class="pop-art" viewBox="0 0 60 90"><use href="#scion" x="0" y="0" width="60" height="90"/></svg>
+      <h3>단순히 <em>교회에 다닌다</em>는 뜻만이 아니에요</h3>
+      <p>예수님을 <b>나의 구주로 믿고</b>, <b>내 삶의 주인으로 받아들이는 것</b>이에요.</p>
+      <p>내가 나 자신을 구원할 수 없다는 사실을 인정하고, 예수님께 나의 삶을 맡기는 것이에요.</p>
+      <p class="note">탱이가 할망의 손에 자신을 맡겼던 것처럼요.</p>
+    </div>
+    <div class="pageno">— 18 —</div>
+  </section>
+
+  <!-- 19. 탱이와 나 -->
+  <section class="slide" data-title="탱이 이야기 속 우리 모습" data-sub="이야기와 말씀을 나란히">
+    <div class="kicker anim d1">이야기와 말씀을 나란히</div>
+    <h2 class="title anim d1">탱이 이야기 속에 <em>우리 모습</em>이 있어요</h2>
+    <div class="grid3 focus-group">
+      <div class="card t-sea focus-item tilt anim d2"><h3><span class="emoji">✊</span>결심해도 시큼했어요</h3><p>노력과 결심만으로는 <b>마음의 근본</b>까지 새롭게 하기 어려워요.</p></div>
+      <div class="card t-rose focus-item tilt anim d3"><h3><span class="emoji">🎀</span>꾸며도 감귤이 아니었어요</h3><p><b>겉모습만</b> 바꾸는 것은 거듭남이 아니에요.</p></div>
+      <div class="card t-leaf focus-item tilt anim d4"><h3><span class="emoji">🌿</span>새 가지가 이어졌어요</h3><p>예수님 안에서 <b>새로운 생명</b>을 얻어요.</p></div>
+      <div class="card t-honey focus-item tilt anim d5"><h3><span class="emoji">🤲</span>있는 그대로 맡겼어요</h3><p>먼저 완벽해지지 않아도, <b>있는 모습 그대로</b> 나아가요.</p></div>
+      <div class="card t-sea focus-item tilt anim d6"><h3><span class="emoji">🌪️</span>넘어져도 붙어 있었어요</h3><p>넘어져도 <b>하나님의 은혜</b>를 의지해 다시 일어나요.</p></div>
+      <div class="card t-tang focus-item tilt anim d7"><h3><span class="emoji">🍊</span>금빛 감귤이 열렸어요</h3><p>예수님과 이어진 삶에 <b>새 열매</b>가 맺혀요.</p></div>
+    </div>
+    <p class="hand anim d8" style="text-align:center;font-size:21px;color:var(--ink-soft);margin-top:20px">카드를 누르면 하나씩 크게 볼 수 있어요</p>
+    <div class="pageno">— 19 —</div>
+  </section>
+
+  <!-- 20. 에필로그 -->
+  <section class="slide night" data-title="에필로그 · 나에게 묻습니다" data-sub="오늘 나는 어떤 모습인가요?">
+    <svg viewBox="0 0 1280 720" style="position:absolute;inset:0;width:1280px;height:720px;pointer-events:none">
+      <use href="#moon" x="1060" y="60" width="100" height="100"/>
+      <g class="twinkle"><use href="#star" x="120" y="90" width="20" height="20"/></g>
+      <g class="twinkle" style="animation-delay:.7s"><use href="#star" x="420" y="50" width="14" height="14"/></g>
+      <g class="twinkle" style="animation-delay:1.4s"><use href="#star" x="880" y="120" width="16" height="16"/></g>
+      <g class="twinkle" style="animation-delay:2s"><use href="#star" x="960" y="330" width="12" height="12"/></g>
+      <path d="M0 620 Q320 560 640 600 T1280 590 V720 H0Z" fill="#1E2C3D"/>
+      <g class="sway"><use href="#tgold" x="990" y="370" width="200" height="260"/></g>
+      <g style="animation:flyaway 8s ease-in-out infinite alternate"><use href="#bird" x="930" y="430" width="46" height="38"/></g>
+      <use href="#wall" x="850" y="620" width="430" height="64"/>
+    </svg>
+    <div class="kicker anim d1" style="position:relative">에필로그</div>
+    <h2 class="title anim d1" style="position:relative">책장을 덮으며, <em>나에게 묻습니다</em></h2>
+    <div class="focus-group" style="position:relative;display:flex;flex-direction:column;gap:18px;width:840px">
+      <div class="card t-honey focus-item tilt anim left d2" style="background:rgba(255,251,243,.96);color:var(--ink)"><h3>🪞 오늘 나는 어떤 모습으로 살아가고 있나요?</h3><p>탱이처럼 혼자 힘으로만 애쓰고 있지는 않나요?</p></div>
+      <div class="card t-rose focus-item tilt anim left d3" style="background:rgba(255,251,243,.96);color:var(--ink)"><h3>🎀 겉모습만 바꾸려고 애쓰고 있지는 않나요?</h3><p>사람들에게 <b>좋은 평가</b>를 받기 위해서만 노력하고 있지는 않나요?</p></div>
+      <div class="card t-leaf focus-item tilt anim left d4" style="background:rgba(255,251,243,.96);color:var(--ink)"><h3>💧 마음 깊은 곳은 어떤가요?</h3><p>여전히 해결되지 않은 <b>죄와 상처</b>가 남아 있지는 않나요?</p></div>
+    </div>
+    <div class="pageno">— 20 —</div>
+  </section>
+
+  <!-- 21. 초대 -->
+  <section class="slide dawn" data-title="있는 모습 그대로 오세요" data-sub="예수님의 초대와 기도">
+    <div class="center">
+      <div class="kicker anim d1" style="justify-content:center">예수님의 초대</div>
+      <h2 class="anim d2" style="font-size:44px;line-height:1.45">먼저 완벽해지지 않아도 괜찮아요.<br/><span style="color:#C25E12">있는 모습 그대로</span> 주님께 나아오세요</h2>
+      <svg viewBox="0 0 600 230" style="width:560px;margin-top:6px" class="anim d3">
+        <ellipse cx="300" cy="222" rx="280" ry="18" fill="#CFE2B9"/>
+        <g class="sway"><use href="#tgold" x="210" y="0" width="170" height="221"/></g>
+        <g class="bob"><use href="#halmang" x="390" y="80" width="84" height="140"/></g>
+        <g style="animation:flyaway 6s ease-in-out infinite alternate"><use href="#bird" x="110" y="110" width="50" height="42"/></g>
+        <g class="twinkle"><use href="#heart" x="150" y="40" width="30" height="27"/></g>
+        <g class="twinkle" style="animation-delay:1s"><use href="#star" x="470" y="30" width="18" height="18"/></g>
+      </svg>
+      <button class="pop-btn anim pop d4" data-pop="p-pray" style="font-size:25px">✨ 함께 드리는 기도</button>
+      <p class="anim d5 hand" style="margin-top:18px;font-size:28px;color:#C25E12">— 끝, 그리고 새로운 시작 —</p>
+    </div>
+    <div class="pop-src" id="p-pray">
+      <div class="ribbon">함께 기도해요</div>
+      <svg class="pop-art" viewBox="0 0 40 36"><use href="#heart" x="0" y="0" width="40" height="36"/></svg>
+      <h3>예수님, <em>제게 새 생명</em>을 주세요</h3>
+      <p>예수님, 저는 제 힘으로 저를 새롭게 할 수 없어요. 있는 모습 그대로 예수님께 나아갑니다. 예수님을 나의 구주로 믿고, 내 삶의 주인으로 모십니다.</p>
+      <p>탱이에게 새 가지가 이어진 것처럼 제 안에도 새 생명을 주세요. 넘어질 때에도 은혜를 의지해 다시 일어나게 해 주세요. 예수님 이름으로 기도합니다. 아멘.</p>
+      <p class="note">성경 본문: 개역개정</p>
+    </div>
+    <div class="pageno">— 21 —</div>
+  </section>
+
+  <!-- popup layer -->
+  <div class="popup-layer" id="popupLayer"><div class="popup" id="popup"></div></div>
+</div>
+</div>
+
+<nav class="nav-hud" id="navHud" aria-label="슬라이드 탐색">
+  <button class="hud-btn" id="prevBtn" title="이전 (←)">&#9664;</button>
+  <span class="hud-counter" id="slideCounter" title="목차 (G)">1 / 21</span>
+  <button class="hud-btn" id="nextBtn" title="다음 (→)">&#9654;</button>
+  <span class="hud-sep"></span>
+  <button class="hud-btn" id="popBtn" title="이 장의 팝업 열기 (P)">✨</button>
+  <button class="hud-btn" id="replayBtn" title="모션 다시 보기 (R)">&#8635;</button>
+  <button class="hud-btn" id="gridBtn" title="전체 목차 (G)">&#9783;</button>
+  <button class="hud-btn" id="fsBtn" title="전체화면 (F)">&#9974;</button>
+</nav>
+
+<div class="overview-modal" id="overviewModal" aria-hidden="true">
+  <div class="overview-header"><h2>탱이의 새 가지 · 전체 목차</h2><span>클릭하여 이동 · ESC 또는 G 키로 닫기</span></div>
+  <div class="overview-grid" id="overviewGrid"></div>
+</div>
+
+<script>
+(function () {
+  const stage = document.getElementById('stage');
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  const $ = id => document.getElementById(id);
+  const progressFill = $('progressFill'), slideCounter = $('slideCounter');
+  const prevBtn = $('prevBtn'), nextBtn = $('nextBtn'), navHud = $('navHud');
+  const overviewModal = $('overviewModal'), overviewGrid = $('overviewGrid');
+  const popupLayer = $('popupLayer'), popup = $('popup');
+  let current = 0, idleTimer = null, wheelLock = false;
+
+  function scaleStage() {
+    const s = Math.min(window.innerWidth / 1310, window.innerHeight / 750);
+    stage.style.transform = `scale(${s})`;
+  }
+  window.addEventListener('resize', scaleStage);
+  document.addEventListener('fullscreenchange', scaleStage);
+  scaleStage();
+
+  // 제주 돌담 (현무암)
+  let seed = 7;
+  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  let w = '';
+  for (let x = -6; x < 412; x += 24) {
+    const y = 20 + rnd() * 3, rx = 13 + rnd() * 4, ry = 10 + rnd() * 3;
+    w += `<ellipse cx="${x}" cy="${y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="#4A4744"/><circle cx="${x - 4}" cy="${(y - 3).toFixed(1)}" r="1.6" fill="#2E2C2A"/><circle cx="${x + 5}" cy="${(y + 2).toFixed(1)}" r="1.2" fill="#2E2C2A"/><path d="M${x - 8} ${(y - 6).toFixed(1)} q6 -3 12 0" stroke="#6A6662" stroke-width="1.5" fill="none"/>`;
+  }
+  for (let x = 6; x < 412; x += 24) {
+    const y = 42 + rnd() * 3, rx = 13 + rnd() * 4, ry = 11 + rnd() * 3;
+    w += `<ellipse cx="${x}" cy="${y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="#3B3936"/><circle cx="${x + 3}" cy="${(y - 2).toFixed(1)}" r="1.4" fill="#262422"/>`;
+  }
+  $('wall').innerHTML = w;
+
+  // 흩날리는 감귤꽃 꽃잎
+  const amb = $('ambient'), colors = ['#FFFFFF', '#FFF4D6', '#FDE0BF', '#DCEBD3', '#FFE9C2'];
+  for (let i = 0; i < 16; i++) {
+    const p = document.createElement('span');
+    p.className = 'petal';
+    p.style.left = (Math.random() * 100) + '%';
+    p.style.background = colors[i % colors.length];
+    p.style.animationDuration = (12 + Math.random() * 12) + 's';
+    p.style.animationDelay = (-Math.random() * 20) + 's';
+    amb.appendChild(p);
+  }
+
+  slides.forEach((s, i) => {
+    const card = document.createElement('div');
+    card.className = 'ov-item';
+    card.innerHTML = `<div class="ov-num">PAGE ${String(i + 1).padStart(2, '0')}</div><div class="ov-title">${s.dataset.title || ''}</div><div class="ov-sub">${s.dataset.sub || ''}</div>`;
+    card.addEventListener('click', () => { goTo(i); toggleOverview(false); });
+    overviewGrid.appendChild(card);
+  });
+
+  function clearFocusGroups() {
+    document.querySelectorAll('.focus-group').forEach(g => {
+      g.classList.remove('has-focus');
+      g.querySelectorAll('.focus-item').forEach(it => { it.classList.remove('is-focused'); it.style.transform = ''; });
+    });
+  }
+
+  // 팝업
+  function openPopup(id) {
+    const src = document.getElementById(id);
+    if (!src) return;
+    popup.innerHTML = '<button class="close-x" title="닫기 (ESC)">✕</button>' + src.innerHTML;
+    popup.querySelector('.close-x').addEventListener('click', closePopup);
+    popupLayer.classList.add('open');
+    const sc = ['#F08A24', '#F2C14E', '#6FA86A', '#E8846B', '#6FAFCB'];
+    for (let i = 0; i < 18; i++) {
+      const sp = document.createElement('span');
+      sp.className = 'spark';
+      sp.textContent = ['✦', '❀', '♥', '✧'][i % 4];
+      const a = (i / 18) * Math.PI * 2, d = 260 + Math.random() * 180;
+      sp.style.setProperty('--dx', Math.cos(a) * d + 'px');
+      sp.style.setProperty('--dy', Math.sin(a) * d * 0.7 + 'px');
+      sp.style.color = sc[i % sc.length];
+      popupLayer.appendChild(sp);
+      setTimeout(() => sp.remove(), 1100);
+    }
+  }
+  function closePopup() { popupLayer.classList.remove('open'); }
+  const isPopupOpen = () => popupLayer.classList.contains('open');
+  popupLayer.addEventListener('click', e => { if (e.target === popupLayer) closePopup(); });
+  document.querySelectorAll('[data-pop]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); openPopup(b.dataset.pop); }));
+  function openCurrentPopup() {
+    const b = slides[current].querySelector('[data-pop]');
+    if (b) openPopup(b.dataset.pop);
+  }
+
+  function goTo(index, replay = false) {
+    const next = Math.max(0, Math.min(total - 1, index));
+    if (!replay && next === current && slides[current].classList.contains('active')) return;
+    closePopup();
+    clearFocusGroups();
+    slides[current].classList.remove('active');
+    if (replay) {
+      const s = slides[next];
+      s.querySelectorAll('*').forEach(el => el.style.transition = 'none');
+      void s.offsetWidth;
+      s.querySelectorAll('*').forEach(el => el.style.transition = '');
+      void s.offsetWidth;
+    }
+    current = next;
+    slides[current].classList.add('active');
+    slideCounter.textContent = `${current + 1} / ${total}`;
+    progressFill.style.width = `${((current + 1) / total) * 100}%`;
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === total - 1;
+    $('popBtn').disabled = !slides[current].querySelector('[data-pop]');
+    Array.from(overviewGrid.children).forEach((el, i) => el.classList.toggle('current', i === current));
+    try { history.replaceState(null, '', `#${current + 1}`); } catch (e) {}
+  }
+
+  function toggleOverview(force) {
+    const open = typeof force === 'boolean' ? force : !overviewModal.classList.contains('open');
+    overviewModal.classList.toggle('open', open);
+    overviewModal.setAttribute('aria-hidden', String(!open));
+  }
+  function toggleFullscreen() {
+    try {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
+    } catch (e) {}
+  }
+
+  // 3D 틸트
+  document.querySelectorAll('.tilt').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      if (card.classList.contains('is-focused')) return;
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      card.style.transform = `perspective(900px) rotateX(${((0.5 - y) * 6).toFixed(2)}deg) rotateY(${((x - 0.5) * 6).toFixed(2)}deg) translateY(-4px)`;
+    });
+    card.addEventListener('mouseleave', () => { if (!card.classList.contains('is-focused')) card.style.transform = ''; });
+  });
+
+  // 클릭 포커스
+  document.querySelectorAll('.focus-group').forEach(group => {
+    const items = Array.from(group.querySelectorAll('.focus-item'));
+    items.forEach(item => item.addEventListener('click', e => {
+      e.stopPropagation();
+      const was = item.classList.contains('is-focused');
+      items.forEach(el => { el.classList.remove('is-focused'); el.style.transform = ''; });
+      group.classList.toggle('has-focus', !was);
+      if (!was) item.classList.add('is-focused');
+    }));
+  });
+  stage.addEventListener('click', e => { if (!e.target.closest('.focus-item')) clearFocusGroups(); });
+
+  prevBtn.addEventListener('click', () => goTo(current - 1));
+  nextBtn.addEventListener('click', () => goTo(current + 1));
+  $('replayBtn').addEventListener('click', () => goTo(current, true));
+  $('popBtn').addEventListener('click', openCurrentPopup);
+  slideCounter.addEventListener('click', () => toggleOverview());
+  $('gridBtn').addEventListener('click', () => toggleOverview());
+  $('fsBtn').addEventListener('click', toggleFullscreen);
+
+  document.addEventListener('keydown', e => {
+    if (overviewModal.classList.contains('open')) {
+      if (e.key === 'Escape' || e.key.toLowerCase() === 'g') { e.preventDefault(); toggleOverview(false); }
+      return;
+    }
+    if (isPopupOpen()) {
+      if (['Escape', 'Enter', ' ', 'p', 'P'].includes(e.key)) { e.preventDefault(); closePopup(); return; }
+      if (['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'PageDown', 'PageUp'].includes(e.key)) closePopup();
+    }
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': e.preventDefault(); goTo(current + 1); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': e.preventDefault(); goTo(current - 1); break;
+      case 'Home': e.preventDefault(); goTo(0); break;
+      case 'End': e.preventDefault(); goTo(total - 1); break;
+      case 'Enter': case 'p': case 'P': e.preventDefault(); openCurrentPopup(); break;
+      case 'r': case 'R': e.preventDefault(); goTo(current, true); break;
+      case 'g': case 'G': e.preventDefault(); toggleOverview(true); break;
+      case 'f': case 'F': e.preventDefault(); toggleFullscreen(); break;
+      case 'Escape': clearFocusGroups(); break;
+    }
+  });
+
+  window.addEventListener('wheel', e => {
+    if (overviewModal.classList.contains('open') || isPopupOpen() || wheelLock) return;
+    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if (Math.abs(d) < 28) return;
+    wheelLock = true;
+    goTo(current + (d > 0 ? 1 : -1));
+    setTimeout(() => { wheelLock = false; }, 600);
+  }, { passive: true });
+
+  let tx = 0, ty = 0;
+  document.addEventListener('touchstart', e => { tx = e.changedTouches[0].screenX; ty = e.changedTouches[0].screenY; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (isPopupOpen()) return;
+    const dx = e.changedTouches[0].screenX - tx, dy = e.changedTouches[0].screenY - ty;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) goTo(current + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+
+  function bumpHud() {
+    navHud.classList.remove('idle');
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => navHud.classList.add('idle'), 2600);
+  }
+  document.addEventListener('mousemove', bumpHud, { passive: true });
+  bumpHud();
+
+  const h = parseInt(location.hash.slice(1), 10);
+  if (!isNaN(h) && h > 1 && h <= total) goTo(h - 1); else goTo(0, true);
+})();
+</script>
+</body>
+</html>
